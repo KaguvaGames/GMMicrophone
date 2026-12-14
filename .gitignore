@@ -1,0 +1,7 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+.DS_Store
+xcuserdata/
+# binaries built by CMake into the extension folder (shipped in release packages, not in git)

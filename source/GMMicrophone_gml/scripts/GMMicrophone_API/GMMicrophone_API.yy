@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMMicrophone_API",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMMicrophone_API",
+  "parent":{
+    "name":"GMMicrophone",
+    "path":"folders/GMMicrophone.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

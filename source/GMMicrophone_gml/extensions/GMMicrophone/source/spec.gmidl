@@ -1,0 +1,168 @@
+[gml_api]
+module GMMicrophone;
+
+// GMMicrophone: microphone capture, voice processing and voice playback for GameMaker, plus the Opus codec.
+//
+// Voice layer (mic_*): one native audio engine (miniaudio) records the microphone and plays the voices it receives,
+// on its own threads. Each 20 ms of microphone goes through echo cancellation (speexdsp), noise suppression (RNNoise),
+// automatic gain (speexdsp) and voice detection, then Opus. GML only moves packets: mic_packet_next (mine, to send)
+// and mic_peer_packet (someone else's, to play). Audio is 48000 Hz mono inside.
+//
+// Codec layer (mic_opus_*): plain Opus encode / decode on buffers (voice messages, replays, custom pipelines).
+// (Not opus_*: libopus' own C functions have those names.)
+// PCM is signed 16-bit, interleaved when stereo. Handles are > 0; negative results are Opus errors (mic_opus_error_text).
+
+// mic_set_option / mic_get_option
+enum MIC_OPTION
+{
+    TRANSMIT = 0,          // 0 off (muted), 1 always (push-to-talk: set 1 while the key is held), 2 when a voice is detected
+    NOISE_SUPPRESSION = 1, // 0 / 1 (RNNoise). Default 1
+    ECHO_CANCEL = 2,       // 0 / 1 (removes the voices I play from my microphone: no headphones needed). Default 1
+    AUTO_GAIN = 3,         // 0 / 1 (quiet and loud microphones end at the same level). Default 1
+    MIC_GAIN = 4,          // microphone multiplier before everything else. Default 1
+    OUTPUT_VOLUME = 5,     // volume of every voice I play. Default 1
+    VAD_THRESHOLD = 6,     // 0..1: voice probability needed when TRANSMIT is 2. Default 0.6
+    BITRATE = 7,           // Opus bits per second. Default 24000
+    MONITOR = 8,           // 0 / 1: hear my own processed voice (as the others hear it). Default 0
+    PCM_TAP = 9,           // 0 / 1: keep my processed microphone for mic_pcm_next (recording, visualizers). Default 0
+    JITTER_FRAMES = 10,    // 20 ms frames a voice waits before it plays (absorbs network jitter). Default 3
+    PLATFORM_VOICE = 11,   // 0 / 1: also the system's voice processing (Android VOICE_COMMUNICATION). Read at mic_start. Default 1
+    LISTEN_ONLY = 12       // 0 / 1: never open the microphone, only play the others (spectators, "mic off"). Read at mic_start. Default 0
+}
+
+// ---- Microphones ----
+
+// Capture devices (the list is read again on each call)
+[global, bind = typed_gml]
+function mic_device_count(): int32;
+
+[global, bind = typed_gml]
+function mic_device_name(index: int32): string;
+
+// The device the system calls default, or -1
+[global, bind = typed_gml]
+function mic_device_default(): int32;
+
+// The device to use: the default one unless it is virtual ("Steam Streaming Microphone", "... Virtual ..." record
+// silence), else the first real one. -1 when there is none
+[global, bind = typed_gml]
+function mic_device_pick(): int32;
+
+// ---- Engine ----
+
+// Starts recording and playing. device: an index from the list, -1 = mic_device_pick(). 0 = started, 1 = started
+// listening only (no microphone, or it can't be opened: the others are still heard), < 0 = error (mic_error).
+// Android: ask for android.permission.RECORD_AUDIO first.
+// If the device stops (headset unplugged, the system's default changes), the engine opens the new default by itself
+// and keeps the voices it plays
+[global, bind = typed_gml]
+function mic_start(device: int32): int32;
+
+[global, bind = typed_gml]
+function mic_stop(): bool;
+
+// Running without a microphone (none, not allowed, or LISTEN_ONLY): voices play, nothing is sent
+[global, bind = typed_gml]
+function mic_listen_only(): bool;
+
+// The microphone in use (an index of the list), -1 = the system's default one / none
+[global, bind = typed_gml]
+function mic_device_current(): int32;
+
+// How many times the engine reopened by itself (a device stopped: headset unplugged, default changed)
+[global, bind = typed_gml]
+function mic_restarts(): int32;
+
+[global, bind = typed_gml]
+function mic_is_running(): bool;
+
+[global, bind = typed_gml]
+function mic_error(): string;
+
+[global, bind = typed_gml]
+function mic_set_option(option: int32, value: real): bool;
+
+[global, bind = typed_gml]
+function mic_get_option(option: int32): real;
+
+// ---- My voice ----
+
+// The next Opus packet of my voice (20 ms), written at out_offset in out. Returns its size, 0 when there is none
+[global, bind = typed_gml]
+function mic_packet_next([type_hint=buffer] out, out_offset: int32): int32;
+
+// The sequence number (0..65535) of the packet mic_packet_next returned last: send it with the packet
+[global, bind = typed_gml]
+function mic_packet_seq(): int32;
+
+// The next 20 ms of my processed microphone (s16, 48000 Hz mono: 1920 bytes) when PCM_TAP is 1. Returns bytes, 0 = none
+[global, bind = typed_gml]
+function mic_pcm_next([type_hint=buffer] out, out_offset: int32): int32;
+
+// My microphone level now (0..1, after processing)
+[global, bind = typed_gml]
+function mic_level(): real;
+
+// A voice is detected in my microphone now
+[global, bind = typed_gml]
+function mic_voice(): bool;
+
+// My packets are being produced now (TRANSMIT and voice detection)
+[global, bind = typed_gml]
+function mic_transmitting(): bool;
+
+// ---- Other voices ----
+
+// A packet from someone (peer: any name / id as text), with its sequence number: played in order, losses concealed
+[global, bind = typed_gml]
+function mic_peer_packet(peer: string, seq: int32, [type_hint=buffer] packet, packet_offset: int32, packet_bytes: int32): bool;
+
+[global, bind = typed_gml]
+function mic_peer_remove(peer: string): bool;
+
+// That voice's level now (0..1): > 0.02 is someone talking
+[global, bind = typed_gml]
+function mic_peer_level(peer: string): real;
+
+[global, bind = typed_gml]
+function mic_peer_set_volume(peer: string, volume: real): bool;
+
+// ---- Opus codec ----
+
+// Encoder for voice (OPUS_APPLICATION_VOIP). sample_rate: 8000, 12000, 16000, 24000 or 48000. channels: 1 or 2.
+// bitrate: bits per second (e.g. 16000 for clear voice)
+[global, bind = typed_gml]
+function mic_opus_encoder_create(sample_rate: int32, channels: int32, bitrate: int32): int32;
+
+[global, bind = typed_gml]
+function mic_opus_encoder_destroy(encoder: int32): bool;
+
+[global, bind = typed_gml]
+function mic_opus_encoder_set_bitrate(encoder: int32, bitrate: int32): int32;
+
+// Encodes frame_samples samples per channel read at pcm_offset (bytes) in pcm, writes the packet at out_offset (bytes)
+// in out. Returns the packet's size in bytes, or < 0
+[global, bind = typed_gml]
+function mic_opus_encode(encoder: int32, [type_hint=buffer] pcm, pcm_offset: int32, frame_samples: int32, [type_hint=buffer] out, out_offset: int32): int32;
+
+[global, bind = typed_gml]
+function mic_opus_decoder_create(sample_rate: int32, channels: int32): int32;
+
+[global, bind = typed_gml]
+function mic_opus_decoder_destroy(decoder: int32): bool;
+
+// Decodes packet_bytes bytes read at packet_offset in packet, writes the PCM at out_offset (bytes) in out.
+// Returns the samples per channel written, or < 0
+[global, bind = typed_gml]
+function mic_opus_decode(decoder: int32, [type_hint=buffer] packet, packet_offset: int32, packet_bytes: int32, [type_hint=buffer] out, out_offset: int32): int32;
+
+// A packet that never arrived: writes frame_samples samples per channel of concealment (PLC) at out_offset in out.
+// Returns the samples per channel written, or < 0
+[global, bind = typed_gml]
+function mic_opus_decode_lost(decoder: int32, [type_hint=buffer] out, out_offset: int32, frame_samples: int32): int32;
+
+[global, bind = typed_gml]
+function mic_opus_error_text(code: int32): string;
+
+[global, bind = typed_gml]
+function mic_opus_version(): string;

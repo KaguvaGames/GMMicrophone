@@ -1,0 +1,710 @@
+{
+  "$GMExtension": "",
+  "%Name": "GMMicrophone",
+  "androidactivityinject": null,
+  "androidclassname": "GMMicrophone",
+  "androidcodeinjection": "",
+  "androidinject": null,
+  "androidmanifestinject": null,
+  "androidPermissions": [
+    "android.permission.RECORD_AUDIO"
+  ],
+  "androidProps": true,
+  "androidsourcedir": "",
+  "author": "",
+  "classname": "GMMicrophone",
+  "copyToTargets": 3035426161732616398,
+  "description": "Microphone capture, voice processing (echo cancellation, noise suppression, auto gain, voice detection), voice playback and the Opus codec",
+  "exportToGame": true,
+  "extensionVersion": "1.0.0",
+  "files": [
+    {
+      "$GMExtensionFile": "v1",
+      "%Name": "",
+      "constants": [],
+      "copyToTargets": -1,
+      "filename": "GMMicrophone.ext",
+      "final": "mic_stop",
+      "functions": [
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_device_count",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_device_count",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_device_count",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_device_name",
+          "argCount": 1,
+          "args": [
+            2
+          ],
+          "documentation": "@param {Real} index\n@returns {String}",
+          "externalName": "__EXT_NATIVE__mic_device_name",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_device_name",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 1
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_device_default",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_device_default",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_device_default",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_device_pick",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_device_pick",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_device_pick",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_start",
+          "argCount": 1,
+          "args": [
+            2
+          ],
+          "documentation": "@param {Real} device\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_start",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_start",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_stop",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_stop",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_stop",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_listen_only",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_listen_only",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_listen_only",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_device_current",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_device_current",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_device_current",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_restarts",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_restarts",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_restarts",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_is_running",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_is_running",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_is_running",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_error",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {String}",
+          "externalName": "__EXT_NATIVE__mic_error",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_error",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 1
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_set_option",
+          "argCount": 2,
+          "args": [
+            2,
+            2
+          ],
+          "documentation": "@param {Real} option\n@param {Real} value\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_set_option",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_set_option",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_get_option",
+          "argCount": 1,
+          "args": [
+            2
+          ],
+          "documentation": "@param {Real} option\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_get_option",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_get_option",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "__mic_packet_next",
+          "argCount": 2,
+          "args": [
+            1,
+            2
+          ],
+          "documentation": "@param {Pointer} _arg_buffer\n@param {Real} _arg_buffer_length\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_packet_next",
+          "help": "",
+          "hidden": true,
+          "kind": 4,
+          "name": "__mic_packet_next",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_packet_seq",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_packet_seq",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_packet_seq",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "__mic_pcm_next",
+          "argCount": 2,
+          "args": [
+            1,
+            2
+          ],
+          "documentation": "@param {Pointer} _arg_buffer\n@param {Real} _arg_buffer_length\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_pcm_next",
+          "help": "",
+          "hidden": true,
+          "kind": 4,
+          "name": "__mic_pcm_next",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_level",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_level",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_level",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_voice",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_voice",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_voice",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_transmitting",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_transmitting",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_transmitting",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "__mic_peer_packet",
+          "argCount": 2,
+          "args": [
+            1,
+            2
+          ],
+          "documentation": "@param {Pointer} _arg_buffer\n@param {Real} _arg_buffer_length\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_peer_packet",
+          "help": "",
+          "hidden": true,
+          "kind": 4,
+          "name": "__mic_peer_packet",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_peer_remove",
+          "argCount": 1,
+          "args": [
+            1
+          ],
+          "documentation": "@param {String} peer\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_peer_remove",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_peer_remove",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_peer_level",
+          "argCount": 1,
+          "args": [
+            1
+          ],
+          "documentation": "@param {String} peer\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_peer_level",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_peer_level",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_peer_set_volume",
+          "argCount": 2,
+          "args": [
+            1,
+            2
+          ],
+          "documentation": "@param {String} peer\n@param {Real} volume\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_peer_set_volume",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_peer_set_volume",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_opus_encoder_create",
+          "argCount": 3,
+          "args": [
+            2,
+            2,
+            2
+          ],
+          "documentation": "@param {Real} sample_rate\n@param {Real} channels\n@param {Real} bitrate\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_opus_encoder_create",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_opus_encoder_create",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_opus_encoder_destroy",
+          "argCount": 1,
+          "args": [
+            2
+          ],
+          "documentation": "@param {Real} encoder\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_opus_encoder_destroy",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_opus_encoder_destroy",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_opus_encoder_set_bitrate",
+          "argCount": 2,
+          "args": [
+            2,
+            2
+          ],
+          "documentation": "@param {Real} encoder\n@param {Real} bitrate\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_opus_encoder_set_bitrate",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_opus_encoder_set_bitrate",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "__mic_opus_encode",
+          "argCount": 2,
+          "args": [
+            1,
+            2
+          ],
+          "documentation": "@param {Pointer} _arg_buffer\n@param {Real} _arg_buffer_length\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_opus_encode",
+          "help": "",
+          "hidden": true,
+          "kind": 4,
+          "name": "__mic_opus_encode",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_opus_decoder_create",
+          "argCount": 2,
+          "args": [
+            2,
+            2
+          ],
+          "documentation": "@param {Real} sample_rate\n@param {Real} channels\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_opus_decoder_create",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_opus_decoder_create",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_opus_decoder_destroy",
+          "argCount": 1,
+          "args": [
+            2
+          ],
+          "documentation": "@param {Real} decoder\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_opus_decoder_destroy",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_opus_decoder_destroy",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "__mic_opus_decode",
+          "argCount": 2,
+          "args": [
+            1,
+            2
+          ],
+          "documentation": "@param {Pointer} _arg_buffer\n@param {Real} _arg_buffer_length\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_opus_decode",
+          "help": "",
+          "hidden": true,
+          "kind": 4,
+          "name": "__mic_opus_decode",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "__mic_opus_decode_lost",
+          "argCount": 2,
+          "args": [
+            1,
+            2
+          ],
+          "documentation": "@param {Pointer} _arg_buffer\n@param {Real} _arg_buffer_length\n@returns {Real}",
+          "externalName": "__EXT_NATIVE__mic_opus_decode_lost",
+          "help": "",
+          "hidden": true,
+          "kind": 4,
+          "name": "__mic_opus_decode_lost",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_opus_error_text",
+          "argCount": 1,
+          "args": [
+            2
+          ],
+          "documentation": "@param {Real} code\n@returns {String}",
+          "externalName": "__EXT_NATIVE__mic_opus_error_text",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_opus_error_text",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 1
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "mic_opus_version",
+          "argCount": 0,
+          "args": [],
+          "documentation": "@returns {String}",
+          "externalName": "__EXT_NATIVE__mic_opus_version",
+          "help": "",
+          "hidden": false,
+          "kind": 4,
+          "name": "mic_opus_version",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 1
+        },
+        {
+          "$GMExtensionFunction": "",
+          "%Name": "__GMMicrophone_queue_buffer",
+          "argCount": 2,
+          "args": [
+            1,
+            2
+          ],
+          "documentation": "@param {Pointer} _buffer_ptr\n@param {Real} _buffer_size",
+          "externalName": "__EXT_NATIVE__GMMicrophone_queue_buffer",
+          "help": "",
+          "hidden": true,
+          "kind": 4,
+          "name": "__GMMicrophone_queue_buffer",
+          "resourceType": "GMExtensionFunction",
+          "resourceVersion": "2.0",
+          "returnType": 2
+        }
+      ],
+      "init": "",
+      "kind": 4,
+      "name": "",
+      "origname": "",
+      "ProxyFiles": [
+        {
+          "$GMProxyFile": "",
+          "%Name": "GMMicrophone.dll",
+          "name": "GMMicrophone.dll",
+          "resourceType": "GMProxyFile",
+          "resourceVersion": "2.0",
+          "TargetMask": 6
+        },
+        {
+          "$GMProxyFile": "",
+          "%Name": "libGMMicrophone.dylib",
+          "name": "libGMMicrophone.dylib",
+          "resourceType": "GMProxyFile",
+          "resourceVersion": "2.0",
+          "TargetMask": 1
+        },
+        {
+          "$GMProxyFile": "",
+          "%Name": "libGMMicrophone.so",
+          "name": "libGMMicrophone.so",
+          "resourceType": "GMProxyFile",
+          "resourceVersion": "2.0",
+          "TargetMask": 7
+        }
+      ],
+      "resourceType": "GMExtensionFile",
+      "resourceVersion": "2.0",
+      "uncompress": false,
+      "usesRunnerInterface": false
+    }
+  ],
+  "gradleinject": null,
+  "hasConvertedCodeInjection": true,
+  "helpfile": "",
+  "HTML5CodeInjection": "",
+  "html5Props": false,
+  "IncludedResources": [],
+  "installdir": "",
+  "iosCocoaPodDependencies": "",
+  "iosCocoaPods": "",
+  "ioscodeinjection": "\u003CYYIosPlist\u003E\u003Ckey\u003ENSMicrophoneUsageDescription\u003C/key\u003E\u003Cstring\u003EVoice chat with other players and voice recording\u003C/string\u003E\u003C/YYIosPlist\u003E",
+  "iosdelegatename": "",
+  "iosplistinject": "",
+  "iosProps": true,
+  "iosSystemFrameworkEntries": [
+    {
+      "$GMExtensionFrameworkEntry": "",
+      "%Name": "AVFoundation.framework",
+      "embed": 0,
+      "name": "AVFoundation.framework",
+      "resourceType": "GMExtensionFrameworkEntry",
+      "resourceVersion": "2.0",
+      "weakReference": false
+    },
+    {
+      "$GMExtensionFrameworkEntry": "",
+      "%Name": "AudioToolbox.framework",
+      "embed": 0,
+      "name": "AudioToolbox.framework",
+      "resourceType": "GMExtensionFrameworkEntry",
+      "resourceVersion": "2.0",
+      "weakReference": false
+    },
+    {
+      "$GMExtensionFrameworkEntry": "",
+      "%Name": "CoreAudio.framework",
+      "embed": 0,
+      "name": "CoreAudio.framework",
+      "resourceType": "GMExtensionFrameworkEntry",
+      "resourceVersion": "2.0",
+      "weakReference": false
+    }
+  ],
+  "iosThirdPartyFrameworkEntries": [
+    {
+      "$GMExtensionFrameworkEntry": "",
+      "%Name": "GMMicrophone.xcframework",
+      "embed": 0,
+      "name": "GMMicrophone.xcframework",
+      "resourceType": "GMExtensionFrameworkEntry",
+      "resourceVersion": "2.0",
+      "weakReference": false
+    }
+  ],
+  "license": "",
+  "maccompilerflags": "",
+  "maclinkerflags": "-ObjC",
+  "macsourcedir": "",
+  "name": "GMMicrophone",
+  "options": [],
+  "optionsFile": "options.json",
+  "packageId": "",
+  "parent": {
+    "name": "GMMicrophone",
+    "path": "folders/GMMicrophone.yy"
+  },
+  "productId": "",
+  "resourceType": "GMExtension",
+  "resourceVersion": "2.0",
+  "sourcedir": "",
+  "supportedTargets": -1,
+  "tvosclassname": null,
+  "tvosCocoaPodDependencies": "",
+  "tvosCocoaPods": "",
+  "tvoscodeinjection": "",
+  "tvosdelegatename": null,
+  "tvosmaccompilerflags": "",
+  "tvosmaclinkerflags": "",
+  "tvosplistinject": null,
+  "tvosProps": false,
+  "tvosSystemFrameworkEntries": [],
+  "tvosThirdPartyFrameworkEntries": []
+}
