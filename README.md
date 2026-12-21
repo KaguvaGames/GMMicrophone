@@ -184,6 +184,11 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 | RNNoise | 0.2 | BSD-3-Clause | noise suppression, voice probability (its release tarball lacks `os_support.h`: `third_party/rnnoise_shim`) |
 | miniaudio | 0.11.21 | public domain / MIT-0 | microphone and speakers on every platform |
 
+## Support
+
+GMMicrophone is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licence
 
 GMMicrophone: free to use, also in games you sell. Your game's credits must say "Uses GMMicrophone by Kaguva Games". See [LICENSE](LICENSE).
