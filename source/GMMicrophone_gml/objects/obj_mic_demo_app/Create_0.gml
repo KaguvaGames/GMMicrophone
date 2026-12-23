@@ -25,6 +25,7 @@ global.mic_demo_start = function()
 // the permission is granted (see Step)
 android_granted = (os_type != os_android) || os_check_permission("android.permission.RECORD_AUDIO");
 if (!android_granted) os_request_permission("android.permission.RECORD_AUDIO");
+if (mic_demo_silent()) audio_master_gain(0); // phone test build: nothing aloud
 
 // Unattended run (CI / test machines): GMMIC_AUTOTEST=1 runs every check (MicTestRunner), then visits every demo page,
 // saves a screenshot of each to the save folder, writes autotest_log.txt there and quits.

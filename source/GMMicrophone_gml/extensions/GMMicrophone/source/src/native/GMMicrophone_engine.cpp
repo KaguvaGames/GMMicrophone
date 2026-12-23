@@ -121,6 +121,8 @@ namespace
         bool listen_only = false;           // speakers only: no microphone (none, refused, or LISTEN_ONLY)
         int current_device = -1;            // the microphone's index, -1 = the system's default / none
         int restarts = 0;                   // reopened by itself after the device stopped
+        std::atomic<ma_uint32> zero_frames{0}; // Android: captured frames in a row that are exactly 0 (see maintain)
+        int silence_reopens = 0;            // since mic_start
         std::atomic<bool> lost{false};      // the device stopped by itself (headset unplugged, default changed)
         std::atomic<bool> closing{false};   // we are stopping it: its "stopped" notification is ours
         ma_device device;
@@ -201,6 +203,13 @@ namespace
         if (input != nullptr)
         {
             rb_write(&e->cap_rb, static_cast<const float *>(input), frames);
+#if defined(__ANDROID__)
+            const float *in = static_cast<const float *>(input);
+            bool zero = true;
+            for (ma_uint32 i = 0; i < frames && zero; i++)
+                zero = (in[i] == 0.0f);
+            e->zero_frames.store(zero ? e->zero_frames.load(std::memory_order_relaxed) + frames : 0, std::memory_order_relaxed);
+#endif
             rb_write(&e->ref_rb, out, frames); // the echo reference: exactly what goes to the speakers now
         }
     }
@@ -682,6 +691,7 @@ namespace
             return -3;
         }
         e.current_device = e.listen_only ? -1 : index;
+        e.zero_frames.store(0);
         e.lost.store(false);
         e.closing.store(false);
         e.stop.store(false);
@@ -746,6 +756,18 @@ namespace
     void maintain()
     {
         Engine &e = g_engine;
+#if defined(__ANDROID__)
+        // Android silences a recording started while the app is not in front: the microphone opened while the
+        // permission question was closing gives exact zeros for good (Pixel 9, 2026-12-22). A real microphone always
+        // has some noise, so 1.5 s of pure zeros means "silenced": reopen it, at most 3 times per mic_start (the
+        // system's "microphone access" switch also gives zeros)
+        if (e.running && !e.listen_only && e.silence_reopens < 3 && e.zero_frames.load() >= (ma_uint32)(k_rate * 3 / 2))
+        {
+            e.zero_frames.store(0);
+            e.silence_reopens++;
+            e.lost.store(true);
+        }
+#endif
         if (!e.lost.load())
             return;
         std::lock_guard<std::mutex> lock(g_dev_mutex);
@@ -812,6 +834,7 @@ std::int32_t mic_start(std::int32_t device)
     if (e.running)
         engine_close(e, true);
     e.restarts = 0;
+    e.silence_reopens = 0;
     return engine_open(e, device);
 }
 

@@ -8,6 +8,11 @@
 //   unplug  the same, and the microphone is removed when the log says "UNPLUG NOW": must end listening only
 
 #macro MIC_DEMO_AUTOTEST false // tools/windows/build_apk.ps1 -Autotest turns it on: Android has no environment variables
+#macro MIC_DEMO_EXPECT ""        // build_apk.ps1 -Phone: "voice" (a person speaks into the phone; GMMIC_EXPECT elsewhere)
+#macro MIC_DEMO_SILENT false     // build_apk.ps1 -Phone (or GMMIC_SILENT=1): nothing aloud, no screenshots; checks that need sound are SKIP
+
+/// Phone runs with a person: nothing played aloud, no pictures saved (the capture page draws the voice)
+function mic_demo_silent() { return MIC_DEMO_SILENT || environment_get_variable("GMMIC_SILENT") != ""; }
 
 /// A tone as signed 16-bit PCM: `_seconds` long, interleaved when stereo (left `_f1` Hz, right `_f2` Hz).
 /// Returns {buf (a fixed buffer), samples (the same values as an array), frames (samples per channel)}
@@ -105,7 +110,10 @@ function MicTestRunner() constructor
     done = false;
     phase = 0;
     phase_start = 0;
-    expect = environment_get_variable("GMMIC_EXPECT");
+    expect = (MIC_DEMO_EXPECT != "") ? MIC_DEMO_EXPECT : environment_get_variable("GMMIC_EXPECT");
+    silent = mic_demo_silent();
+    voice_wait = (os_type == os_android || os_type == os_ios) ? 30000 : 10000; // a person talking needs longer than a recording
+    perm_start = -1;
     log_fn = undefined; // optional function(line): each result as it is made
 
     pkt = buffer_create(4000, buffer_fixed, 1);
@@ -125,6 +133,12 @@ function MicTestRunner() constructor
     };
     static check = function(_name, _ok, _detail = "") { add(_name, _ok ? "PASS" : "FAIL", _detail); };
     static skip = function(_name, _why) { add(_name, "SKIP", _why); };
+    /// A check that needs a voice played aloud: SKIP when silent
+    static check_sound = function(_name, _ok, _detail = "")
+    {
+        if (silent) skip(_name, "not tried (plays sound)");
+        else check(_name, _ok, _detail);
+    };
 
     // ---------------------------------------------------------------- codec (instant)
     static run_codec = function()
@@ -271,6 +285,9 @@ function MicTestRunner() constructor
         {
             if (mic_pcm_next(pcm, 0) <= 0) break;
             pcm_frames++;
+            buffer_seek(pcm, buffer_seek_start, 0);
+            repeat (960) sec_pcm = max(sec_pcm, abs(buffer_read(pcm, buffer_s16)));
+            buffer_seek(pcm, buffer_seek_start, 0);
             if (voice_dec > 0)
             {
                 buffer_seek(pcm, buffer_seek_start, 0);
@@ -288,7 +305,22 @@ function MicTestRunner() constructor
     voice_dec = -1;   // decodes my own packets (GMMIC_EXPECT=voice)
     voice_peak = 0;
     voice_steps = 0;
+    raw_peak = [0, 0];
     pcm_peak = 0;     // loudest sample of mic_pcm_next
+    sec_pcm = 0;      // the same, this second (the per-second lines of a phone run)
+    sec_level = 0;
+    sec_voice = 0;
+    sec_time = 0;
+    /// Phone runs: one line a second, so a person's speech can be seen in the log
+    static tick = function(_label)
+    {
+        sec_level = max(sec_level, mic_level());
+        if (mic_voice()) sec_voice++;
+        if (current_time - sec_time < 1000) return;
+        if (!is_undefined(log_fn) && silent)
+            log_fn($"{_label} {(current_time - phase_start) div 1000} s: level {string_format(sec_level, 1, 4)}, voice {sec_voice} steps, PCM peak {sec_pcm}");
+        sec_time = current_time; sec_level = 0; sec_voice = 0; sec_pcm = 0;
+    };
     first_ms = -1;    // how long the microphone took to send its first packet
     in_2s = -1;
     pcm_in_2s = -1;
@@ -302,7 +334,18 @@ function MicTestRunner() constructor
         switch (phase)
         {
         case 0: // ---- before start
+            if (os_type == os_android && !os_check_permission("android.permission.RECORD_AUDIO"))
+            {
+                // The player answers the microphone question first (up to 3 minutes; "Don't allow" ends listening only)
+                if (perm_start < 0)
+                {
+                    perm_start = current_time;
+                    if (!is_undefined(log_fn)) log_fn("waiting for the microphone permission");
+                }
+                if (current_time - perm_start < 180000) break;
+            }
             options_save();
+            if (silent) mic_set_option(MIC_OPTION.OUTPUT_VOLUME, 0);
             mic_stop();
             check("not running before start", !mic_is_running());
             check("mic_stop when stopped returns false", !mic_stop());
@@ -354,6 +397,7 @@ function MicTestRunner() constructor
             {
                 check("expected: the microphone opens", _r == 0, mic_error());
                 voice_dec = mic_opus_decoder_create(48000, 1);
+                if (_r == 0 && !is_undefined(log_fn)) log_fn("TALK NOW");
             }
             check("mic_is_running", mic_is_running());
             check("mic_listen_only matches the result", mic_listen_only() == !has_mic);
@@ -362,6 +406,7 @@ function MicTestRunner() constructor
 
         case 1: // ---- capture for 2 s
             drain();
+            tick("as shipped");
             level_max = max(level_max, mic_level());
             if (mic_voice()) voice_steps++;
             if (has_mic && first_ms < 0)
@@ -376,8 +421,8 @@ function MicTestRunner() constructor
             if (expect == "voice" || expect == "unplug")
             {
                 // A busy machine can send silence at first: up to 10 s for the speech to show
-                if ((level_max <= 0.02 || voice_steps <= 10 || voice_peak <= 1000) && current_time - phase_start < 10000) break;
-                check("expected: speech raises mic_level", level_max > 0.02, string_format(level_max, 1, 4));
+                if ((level_max <= 0.02 || voice_steps <= 10 || voice_peak <= 1000) && current_time - phase_start < voice_wait) break;
+                check("expected: speech raises mic_level", level_max > 0.02, string_format(level_max, 1, 4) + ", reopened " + string(mic_restarts()) + " times");
                 check("expected: mic_voice detects the speech", voice_steps > 10, $"{voice_steps} steps");
                 check("expected: my packets decode to the speech", voice_peak > 1000, $"peak {voice_peak} of 32767");
                 check("expected: the PCM tap holds the speech", pcm_peak > 1000, $"peak {pcm_peak} of 32767");
@@ -400,6 +445,46 @@ function MicTestRunner() constructor
                 check("listening only sends nothing", packets == 0, $"{packets}");
             }
             mic_set_option(MIC_OPTION.TRANSMIT, 0);
+            drain();
+            packets = 0;
+            // Phone runs with a person: what the raw microphone hears, without any processing, through Android's
+            // voice-call input and then its default input (8 s each; the checks above stay the verdict)
+            next_phase((silent && has_mic && expect == "voice") ? 10 : 2);
+            if (phase == 10)
+            {
+                mic_set_option(MIC_OPTION.NOISE_SUPPRESSION, 0);
+                mic_set_option(MIC_OPTION.ECHO_CANCEL, 0);
+                mic_set_option(MIC_OPTION.AUTO_GAIN, 0);
+                raw_peak = [0, 0];
+            }
+            break;
+
+        case 10: // ---- raw, voice-call input (PLATFORM_VOICE 1)
+        case 11: // ---- raw, default input (PLATFORM_VOICE 0)
+            drain();
+            var _k = phase - 10;
+            var _before = sec_pcm;
+            tick((_k == 0) ? "raw voice-call input" : "raw default input");
+            raw_peak[_k] = max(raw_peak[_k], _before, sec_pcm);
+            if (current_time - phase_start < 8000) break;
+            if (_k == 0)
+            {
+                mic_stop();
+                mic_set_option(MIC_OPTION.PLATFORM_VOICE, 0);
+                mic_set_option(MIC_OPTION.TRANSMIT, 0);
+                mic_start(-1);
+                next_phase(11);
+                break;
+            }
+            check("raw microphone: something heard (diagnostic)", max(raw_peak[0], raw_peak[1]) > 300,
+                $"peak {raw_peak[0]} voice-call input, {raw_peak[1]} default input");
+            mic_stop();
+            mic_set_option(MIC_OPTION.PLATFORM_VOICE, saved[MIC_OPTION.PLATFORM_VOICE]);
+            mic_set_option(MIC_OPTION.NOISE_SUPPRESSION, saved[MIC_OPTION.NOISE_SUPPRESSION]);
+            mic_set_option(MIC_OPTION.ECHO_CANCEL, saved[MIC_OPTION.ECHO_CANCEL]);
+            mic_set_option(MIC_OPTION.AUTO_GAIN, saved[MIC_OPTION.AUTO_GAIN]);
+            mic_set_option(MIC_OPTION.TRANSMIT, 0);
+            mic_start(-1);
             drain();
             packets = 0;
             next_phase(2);
@@ -426,8 +511,8 @@ function MicTestRunner() constructor
             peak = max(peak, _lv);
             if (tone_sent > 20) peak_after_wrap = max(peak_after_wrap, _lv);
             if (current_time - phase_start < 1700) break;
-            check("a peer's voice plays (mic_peer_level)", peak > 0.02, "peak " + string_format(peak, 1, 3));
-            check("sequence numbers wrap at 65536", peak_after_wrap > 0.02, "peak after the wrap " + string_format(peak_after_wrap, 1, 3));
+            check_sound("a peer's voice plays (mic_peer_level)", peak > 0.02, "peak " + string_format(peak, 1, 3));
+            check_sound("sequence numbers wrap at 65536", peak_after_wrap > 0.02, "peak after the wrap " + string_format(peak_after_wrap, 1, 3));
             check("mic_peer_set_volume", mic_peer_set_volume("test_tone", 0.5));
             check("negative volume refused", !mic_peer_set_volume("test_tone", -1));
             check("unknown peer: set_volume refused", !mic_peer_set_volume("nobody", 1));
@@ -449,7 +534,7 @@ function MicTestRunner() constructor
             feed_tone("test_tone", 100);
             peak = max(peak, mic_peer_level("test_tone"));
             if (current_time - phase_start < 1000) break;
-            check("LISTEN_ONLY: a voice still plays", peak > 0.02, "peak " + string_format(peak, 1, 3));
+            check_sound("LISTEN_ONLY: a voice still plays", peak > 0.02, "peak " + string_format(peak, 1, 3));
             check("LISTEN_ONLY: nothing sent", packets == 0, $"{packets}");
             mic_peer_remove("test_tone");
             mic_stop();
@@ -475,7 +560,7 @@ function MicTestRunner() constructor
             feed_tone("test_tone", 100);
             peak = max(peak, mic_peer_level("test_tone"));
             if (current_time - phase_start < 1000) break;
-            check("unplug: a voice still plays", peak > 0.02, "peak " + string_format(peak, 1, 3));
+            check_sound("unplug: a voice still plays", peak > 0.02, "peak " + string_format(peak, 1, 3));
             check("unplug: nothing sent", packets == 0, $"{packets}");
             mic_peer_remove("test_tone");
             mic_stop();
@@ -484,6 +569,7 @@ function MicTestRunner() constructor
 
         case 9: // ---- clean up
             options_restore();
+            if (silent) mic_set_option(MIC_OPTION.OUTPUT_VOLUME, 0); // the demo pages stay silent too
             if (enc > 0) mic_opus_encoder_destroy(enc);
             if (!is_undefined(tone)) buffer_delete(tone.buf);
             buffer_delete(pkt);

@@ -1,4 +1,4 @@
-param([string]$Out = "D:\gmmic_build\android", [switch]$Autotest)
+param([string]$Out = "D:\gmmic_build\android", [switch]$Autotest, [switch]$Phone)
 # Builds the GMMicrophone demo APK on this laptop, from a COPY of the project (never the repo folder).
 #   powershell -ExecutionPolicy Bypass -File tools\windows\build_apk.ps1
 # Output: <Out>\gmmicrophone-demo-debugkey-<yyyyMMdd-HHmm>-<commit>.apk, a release build signed with Android's
@@ -35,6 +35,11 @@ if ($Autotest) {
     $kind = 'autotest'
     $s = "$src\scripts\scr_mic_demo_tests\scr_mic_demo_tests.gml"
     [IO.File]::WriteAllText($s, [IO.File]::ReadAllText($s).Replace('MIC_DEMO_AUTOTEST false', 'MIC_DEMO_AUTOTEST true'))
+    if ($Phone) {
+        # a real phone with a person: asks for the microphone, waits for speech, plays nothing aloud
+        $kind = 'phone'
+        [IO.File]::WriteAllText($s, [IO.File]::ReadAllText($s).Replace('MIC_DEMO_EXPECT ""', 'MIC_DEMO_EXPECT "voice"').Replace('MIC_DEMO_SILENT false', 'MIC_DEMO_SILENT true'))
+    }
 }
 $pkg = "com.kaguva.gmmicrophone"
 

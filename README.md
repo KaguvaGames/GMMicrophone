@@ -99,6 +99,10 @@ checked against the real buffer: a bad call returns an error and never writes ou
 
 - **Android**: `RECORD_AUDIO` is in the extension's manifest, but Android also asks the player: call
   `os_request_permission` and start the engine again once `os_check_permission` is true (the demo does).
+  Android silences a recording started while the app is not in front (as when the permission question is closing): a
+  microphone that gives exact digital silence for 1.5 s is reopened, at most 3 times per `mic_start` (`mic_restarts`).
+  `PLATFORM_VOICE` 1 (the voice-call input) is about 3x quieter before processing than the default input on a Pixel 9;
+  `AUTO_GAIN` makes up for it.
 - **iOS**: the microphone prompt text is in the extension (`ioscodeinjection`, inside `<YYIosPlist>`: change it for your game). The audio
   session is set to play-and-record, speaker output, Bluetooth, mixed with the game's sounds.
 - **macOS**: GameMaker's Mac app already carries `NSMicrophoneUsageDescription` (runtime 2024.14), so macOS asks the
@@ -112,14 +116,14 @@ checked against the real buffer: a bad call returns an error and never writes ou
   extension's copy can't clash with them.
 - **HTML5 / consoles**: not supported (the functions are absent there).
 
-## Status (2026-12-12)
+## Status (2026-12-22)
 
 | Platform | Built | Verified |
 |---|---|---|
 | Windows x64 | yes (VS 2022, /W4 clean) | autotest 83 / 83 PASS on a PC with a real microphone (capture, packets, PCM tap, playback, listen-only, codec, errors) |
 | macOS (arm64 + x86_64) | yes | autotest 79 PASS, 0 FAIL, 2 SKIP on a Mac mini, which has **no microphone**: capture not verified; playback, listen-only and codec verified |
-| iOS | yes (XCFramework, device + simulator) | not run |
-| Android arm64-v8a / armeabi-v7a / x86_64 | yes (NDK r27c, 16 KB pages) | arm64: autotest 83 PASS, 0 FAIL on an Android 15 emulator, whose fake microphone makes a test signal; never run on a phone. The other two: not run |
+| iOS | yes (XCFramework, device + simulator) | iPhone 13: autotest 83 PASS (2026-12-13). A person speaking into it not tried yet |
+| Android arm64-v8a / armeabi-v7a / x86_64 | yes (NDK r27c, 16 KB pages) | **Pixel 9, real microphone, a person speaking** (2026-12-22): 86 PASS, 0 FAIL, 3 SKIP (the 3 play sound aloud, left out on purpose); the permission question answered by the person. Android 15 emulator: 83 PASS. armeabi-v7a and x86_64 not run |
 | Linux x64 | yes (Ubuntu 22.04 libraries, glibc 2.34+) | autotest on Ubuntu 24.04 (PipeWire) in a virtual machine: no microphone 82 PASS, 2 SKIP; virtual microphone playing speech 88 PASS twice, but 87 PASS and 2 FAIL in the last run (64 packets in 2 s instead of about 100: this virtual machine drops sound at times, its own recorder too); that microphone removed while running 94 PASS. No real microphone; plain PulseAudio and ALSA not run |
 
 ## The demo project
@@ -146,6 +150,9 @@ to the save folder, and quits. The last line is `done failed=<n> ...`.
 - Linux: `bash tools/linux/run_autotest.sh <game folder> <program> none|voice|unplug [speech.wav]` (a virtual PipeWire
   microphone plays the recording).
 - Android: `tools/windows/build_apk.ps1 -Autotest`, then `tools/mac/run_android.sh <apk>` on the emulator's machine.
+  `-Phone` builds the version for a real phone with a person: it asks for the microphone, waits for speech, logs one
+  line a second (processed, then the raw microphone through both Android inputs) and plays nothing aloud.
+  Elsewhere the same is `GMMIC_EXPECT=voice GMMIC_SILENT=1`.
 
 `GMMIC_EXPECT=none|voice|unplug` says what the machine has, so a wrong result fails instead of passing or skipping.
 
