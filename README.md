@@ -122,7 +122,7 @@ checked against the real buffer: a bad call returns an error and never writes ou
 |---|---|---|
 | Windows x64 | yes (VS 2022, /W4 clean) | autotest 83 / 83 PASS on a PC with a real microphone (capture, packets, PCM tap, playback, listen-only, codec, errors) |
 | macOS (arm64 + x86_64) | yes | autotest 79 PASS, 0 FAIL, 2 SKIP on a Mac mini, which has **no microphone**: capture not verified; playback, listen-only and codec verified |
-| iOS | yes (XCFramework, device + simulator) | iPhone 13: autotest 83 PASS (2026-12-13). A person speaking into it not tried yet |
+| iOS | yes (XCFramework, device + simulator) | **iPhone 13, real microphone, a person speaking** (2026-12-22): 86 PASS, 0 FAIL, 3 SKIP (the 3 play sound aloud, left out on purpose); the permission question answered by the person |
 | Android arm64-v8a / armeabi-v7a / x86_64 | yes (NDK r27c, 16 KB pages) | **Pixel 9, real microphone, a person speaking** (2026-12-22): 86 PASS, 0 FAIL, 3 SKIP (the 3 play sound aloud, left out on purpose); the permission question answered by the person. Android 15 emulator: 83 PASS. armeabi-v7a and x86_64 not run |
 | Linux x64 | yes (Ubuntu 22.04 libraries, glibc 2.34+) | autotest on Ubuntu 24.04 (PipeWire) in a virtual machine: no microphone 82 PASS, 2 SKIP; virtual microphone playing speech 88 PASS twice, but 87 PASS and 2 FAIL in the last run (64 packets in 2 s instead of about 100: this virtual machine drops sound at times, its own recorder too); that microphone removed while running 94 PASS. No real microphone; plain PulseAudio and ALSA not run |
 

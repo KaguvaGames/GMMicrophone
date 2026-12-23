@@ -53,6 +53,7 @@ if (autotest)
             }
             global.mic_log("done failed=" + string(global.mic_autotest_failed) + " " + global.mic_autotest_summary + " in " + string((current_time - autotest_start) div 1000) + " s");
             game_end();
+            autotest_timer = infinity; // iOS: game_end() does not close the game; write this once
         }
     }
 }
