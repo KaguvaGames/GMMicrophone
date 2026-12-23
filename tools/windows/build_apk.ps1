@@ -1,19 +1,27 @@
-param([string]$Out = "D:\gmmic_build\android", [switch]$Autotest, [switch]$Phone)
-# Builds the GMMicrophone demo APK on this laptop, from a COPY of the project (never the repo folder).
+param(
+    [string]$Out = "$env:TEMP\GMMicrophone\android",
+    [string]$Jdk = $env:JAVA_HOME,                       # JDK 17
+    [string]$Sdk = $(if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { $env:ANDROID_SDK_ROOT }),
+    [string]$GmUser = $env:GMMIC_GM_USER,                # a copy of GameMaker's user folder (see below)
+    [string]$Runtime = "C:\ProgramData\GameMakerStudio2\Cache\runtimes\runtime-2024.14.4.268",
+    [switch]$Autotest, [switch]$Phone)
+# Builds the GMMicrophone demo APK on Windows, from a COPY of the project (never the repo folder).
 #   powershell -ExecutionPolicy Bypass -File tools\windows\build_apk.ps1
 # Output: <Out>\gmmicrophone-demo-debugkey-<yyyyMMdd-HHmm>-<commit>.apk, a release build signed with Android's
 # debug key (install it with: adb install -r <apk>).
-# Toolchain (same as PO_1's tools/build_android.ps1): D:\Android\jdk17, D:\Android\sdk, and D:\Android\gm_user, a
-# copy of GameMaker's user folder (licence + local_settings.json with the jdk / sdk / ndk paths), so the IDE's own
-# settings stay untouched. Runtime 2024.14.4.268.
+# Toolchain: -Jdk (JDK 17, default JAVA_HOME), -Sdk (Android SDK, default ANDROID_HOME), and -GmUser (default
+# GMMIC_GM_USER): a copy of GameMaker's user folder (licence + local_settings.json with the jdk / sdk / ndk paths),
+# so the IDE's own settings stay untouched. -Runtime: GameMaker runtime 2024.14.4.268.
 # Igor's release build stops at Gradle without a keystore ("path may not be null"): the script then removes the empty
 # release signing from the generated Gradle project, signs with the debug key and runs assembleRelease itself.
 $ErrorActionPreference = "Continue"  # PowerShell 5 turns a native tool's stderr into errors: failures are checked below
 $repo = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $project = "$repo\source\GMMicrophone_gml"
-$rt = "C:\ProgramData\GameMakerStudio2\Cache\runtimes\runtime-2024.14.4.268"
+$rt = $Runtime
 $igor = "$rt\bin\igor\windows\x64\Igor.exe"
-$env:JAVA_HOME = "D:\Android\jdk17"; $env:ANDROID_HOME = "D:\Android\sdk"; $env:ANDROID_SDK_ROOT = "D:\Android\sdk"
+foreach ($n in 'Jdk', 'Sdk', 'GmUser') { $v = Get-Variable $n -ValueOnly; if (-not $v -or -not (Test-Path $v)) { throw "Set -$n (now '$v')" } }
+if (-not (Test-Path $igor)) { throw "No Igor in -Runtime $rt" }
+$env:JAVA_HOME = $Jdk; $env:ANDROID_HOME = $Sdk; $env:ANDROID_SDK_ROOT = $Sdk
 $env:GRADLE_OPTS = "-Dorg.gradle.daemon=false"   # a leftover daemon kept Igor's log open (PO_1, 2026-11-26)
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmm"
@@ -46,7 +54,7 @@ $pkg = "com.kaguva.gmmicrophone"
 $log = "$Out\igor_$stamp.log"
 Start-Process -WindowStyle Hidden "$env:ANDROID_HOME\platform-tools\adb.exe" "start-server"; Start-Sleep 3
 Push-Location $src   # Igor writes output\<Project> under the folder it starts from: keep it in the copy
-& $igor -j=8 "--project=$src\GMMicrophone.yyp" "--user=D:\Android\gm_user" "--runtimePath=$rt" "--cache=$src\_cache" "--temp=$src\_temp" "--config=Default" "--tf=$src\GMMicrophone.apk" -- Android Package *> $log
+& $igor -j=8 "--project=$src\GMMicrophone.yyp" "--user=$GmUser" "--runtimePath=$rt" "--cache=$src\_cache" "--temp=$src\_temp" "--config=Default" "--tf=$src\GMMicrophone.apk" -- Android Package *> $log
 Pop-Location
 $proj = "$src\_cache\android\Default"
 $gradle = "$proj\$pkg\build.gradle"

@@ -1,6 +1,6 @@
 # Builds the demo with Igor and runs its autotest (GMMIC_AUTOTEST=1). Must run in the logged-in desktop session
 # (a game started from SSH runs in session 0 and has no audio devices): see run_in_desktop.ps1.
-param([string]$Work = 'C:\gmx\gmmic')
+param([string]$Work = "$env:TEMP\GMMicrophone\autotest", [switch]$Silent)   # -Silent: nothing played aloud (checks that need sound are SKIP)
 $ErrorActionPreference = 'Continue'
 $proj = (Resolve-Path (Join-Path $PSScriptRoot '..\..\source\GMMicrophone_gml\GMMicrophone.yyp')).Path
 $out = "$Work\out"
@@ -31,6 +31,7 @@ Get-ChildItem $bin -Filter *.dll | ForEach-Object { "  bin: $($_.Name) $($_.Leng
 $save = Join-Path $env:LOCALAPPDATA 'GMMicrophone'
 Get-ChildItem $save -Filter 'autotest_*' -ErrorAction SilentlyContinue | Remove-Item -Force
 $env:GMMIC_AUTOTEST = '1'
+if ($Silent) { $env:GMMIC_SILENT = '1' }
 $p = Start-Process -FilePath $runner -ArgumentList "-game `"$bin\data.win`" -debugoutput `"$out\runner.log`"" -WorkingDirectory $bin -PassThru
 if (-not $p.WaitForExit(120000)) { $p.Kill(); 'TIMEOUT' }
 "exit code: $($p.ExitCode)"
