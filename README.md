@@ -12,6 +12,20 @@ Windows, macOS, Linux, Android and iOS, built with YoYo's extgen.
 Version 1.0.0 (`extensionVersion` in the extension). libopus 1.4, speexdsp 1.2.1, RNNoise 0.2, miniaudio 0.11.21, all
 compiled into the one binary per platform: nothing else to ship.
 
+## When to use it
+
+**A good choice for:**
+
+- Voice chat between players, with noise and echo removed and lost packets covered up.
+- Sending voice with little data: about 24 kbit a second for each speaker.
+- Showing who is talking, talking only while a key is held, and a volume for each player.
+
+**Better with something else:**
+
+- Only recording raw sound: GameMaker's audio_start_recording is built in and needs no extension.
+- Web games: it doesn't run in HTML5, so use a voice app such as Discord beside the game.
+- Blowing, clapping or singing as controls: GMBreath is made for that and also works in browsers.
+
 ## How it works
 
 ```
