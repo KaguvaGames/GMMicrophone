@@ -134,7 +134,7 @@ if(APPLE)
 elseif(ANDROID)
   # miniaudio opens AAudio / OpenSL ES at run time
   target_link_libraries(ext_third_party INTERFACE dl log m)
-  # Google Play: 64-bit native libraries must support 16 KB memory pages (as GMGameNetworkingSockets)
+  # Google Play: 64-bit native libraries must support 16 KB memory pages
   target_link_options(ext_third_party INTERFACE "LINKER:-z,max-page-size=16384")
   target_link_options(ext_third_party INTERFACE "$<$<CONFIG:Release>:LINKER:--strip-all>")
 elseif(UNIX)
